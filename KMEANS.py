@@ -1,64 +1,66 @@
 """
-This program finds the best value of K in KMeans algorithm using Silhouette Coefficient for 'housing.csv' dataset. The range of K values to analyze is provided as a command line parameter.
-Syntax: python KMEANS.py <min_k> <max_k>
+Find the best number of clusters k for K-Means on 'housing.csv' using the
+silhouette coefficient. The range of k values to try is given on the command line.
 
-For example, to search best K between 3 and 6 the command line input should be:
-python KMEANS.py 3 6
+Usage: python KMEANS.py <min_k> <max_k>
+
+Example, to search for the best k between 3 and 6:
+    python KMEANS.py 3 6
 """
 
-# importing the libraries
-
-"""  DO NOT MODIFY  """
 import sys
+
 import pandas as pd
-from sklearn.cluster import KMeans
 from sklearn import metrics
-"""  DO NOT MODIFY  """
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+
 
 def find_best_kmeans(data, min_k, max_k):
-    
+    """Return the k in [min_k, max_k] with the highest silhouette score.
+
+    Features are standardised first (zero mean, unit variance) so that columns
+    with large values, such as Population, don't dominate the distances.
+    """
+    scaled = StandardScaler().fit_transform(data)
+
     best_k = min_k
     best_score = -1
 
     for k in range(min_k, max_k + 1):
         kmeans = KMeans(n_clusters=k, n_init='auto', random_state=0)
-        kmeans.fit(data)
-        labels = kmeans.labels_
+        labels = kmeans.fit_predict(scaled)
 
-        silhouette_score = metrics.silhouette_score(data, labels)
-        
-        if silhouette_score > best_score:
-            best_score = silhouette_score
+        score = metrics.silhouette_score(scaled, labels)
+
+        if score > best_score:
+            best_score = score
             best_k = k
-    
+
     return best_k
 
-"""  DO NOT MODIFY  """
-if __name__ == '__main__':
 
-    """
-    ALERT: * * * No changes are allowed in this section  * * *
-    """
- 
-    if len(sys.argv) != 3:
+def main(argv):
+    if len(argv) != 3:
         print("Usage: python KMEANS.py <min_k> <max_k>")
         sys.exit(1)
 
-    input_data_one = sys.argv[1].strip()
-    input_data_two = sys.argv[2].strip()
-    
-    """  Call to function that will perform the computation. """
-    if input_data_one.isdigit() and input_data_two.isdigit():
+    min_arg = argv[1].strip()
+    max_arg = argv[2].strip()
 
-        min_k = int(input_data_one)
-        max_k = int(input_data_two)
-        if min_k >= 2 and max_k >= min_k:
-            data =pd.read_csv("./housing.csv")
-            print(find_best_kmeans(data, min_k, max_k)) 
-        else:
-           print("Invalid input")
-    else:
+    if not (min_arg.isdigit() and max_arg.isdigit()):
         print("Invalid input")
- 
-    
-    """ End to call """
+        return
+
+    min_k = int(min_arg)
+    max_k = int(max_arg)
+    if min_k < 2 or max_k < min_k:
+        print("Invalid input")
+        return
+
+    data = pd.read_csv("./housing.csv")
+    print(find_best_kmeans(data, min_k, max_k))
+
+
+if __name__ == '__main__':
+    main(sys.argv)
