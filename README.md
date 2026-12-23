@@ -4,7 +4,7 @@ Finds the best number of clusters **k** for K-Means on the California housing da
 
 ## How it works
 
-For each `k` from `min_k` to `max_k`:
+The features are standardised first (zero mean, unit variance), so columns with large values such as `Population` don't dominate the distances. Then, for each `k` from `min_k` to `max_k`:
 1. Fit `KMeans(n_clusters=k)` on the dataset.
 2. Compute the silhouette score of the resulting labels. The score ranges from -1 to 1; higher means tighter, better-separated clusters.
 3. Keep the k with the best score.
@@ -16,7 +16,7 @@ pip install pandas scikit-learn
 python KMEANS.py 3 6
 ```
 
-Output for `3 6`: **3**
+Output for `3 6`: **4**
 
 `min_k` must be at least 2 (the silhouette score needs two or more clusters) and `max_k` must be at least `min_k`. Otherwise the script prints `Invalid input`.
 
@@ -29,3 +29,7 @@ Output for `3 6`: **3**
 | `K-MEANS.pdf` | Write-up |
 
 **Tech:** Python, pandas, scikit-learn
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
